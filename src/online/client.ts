@@ -1,15 +1,8 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { onlineConfigured, SUPABASE_KEY as KEY, SUPABASE_URL as URL } from './config';
 import type { Request, Response } from './service';
 
-/**
- * Connexion au serveur de jeu en ligne (Supabase). L'URL et la clé « anon » sont publiques :
- * elles identifient le projet, et la sécurité repose sur les règles d'accès de la base.
- */
-const URL: string = import.meta.env.VITE_SUPABASE_URL ?? '';
-const KEY: string = import.meta.env.VITE_SUPABASE_ANON_KEY ?? '';
-
-// La page autonome (artefact claude.ai) ne peut pas joindre le serveur : le jeu en ligne se joue sur le site.
-export const onlineConfigured = Boolean(URL && KEY) && import.meta.env.MODE !== 'artifact';
+export { onlineConfigured };
 
 let client: SupabaseClient | null = null;
 

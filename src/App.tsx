@@ -5,15 +5,18 @@ import {
   HomeIcon,
   MixerHorizontalIcon,
   MoonIcon,
+  PersonIcon,
   ReaderIcon,
   SunIcon,
   TargetIcon,
 } from '@radix-ui/react-icons';
-import { Badge, DropdownMenu, Flex, IconButton, Spinner, TabNav, Text } from '@radix-ui/themes';
+import { Avatar, Badge, Button, DropdownMenu, Flex, IconButton, Spinner, TabNav, Text } from '@radix-ui/themes';
+import { useAccount } from './account/account';
 import { useAppearance } from './appearance';
 import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from 'react';
 import { preloadCards } from './components/PlayingCard';
 import { useSettings } from './store/store';
+import { AccountPage } from './views/Account';
 import { Home } from './views/Home';
 import { Learn } from './views/Learn';
 import { Play } from './views/play/Play';
@@ -59,6 +62,7 @@ const ROUTES: Record<string, { view: ComponentType; nav: string }> = {
   ranges: { view: RangeViewer, nav: 'outils' },
   apprendre: { view: Learn, nav: 'apprendre' },
   stats: { view: Stats, nav: 'stats' },
+  compte: { view: AccountPage, nav: 'compte' },
 };
 
 const NAV = [
@@ -102,6 +106,27 @@ function ThemeToggle() {
         </DropdownMenu.RadioGroup>
       </DropdownMenu.Content>
     </DropdownMenu.Root>
+  );
+}
+
+/** Compte : « Se connecter », ou l'initiale et le pseudo du joueur connecté. */
+function AccountButton() {
+  const { status, account } = useAccount();
+  if (status === 'invite') {
+    return (
+      <Button size="2" variant="soft" asChild className="account-button">
+        <a href="#compte" aria-label="Se connecter">
+          <PersonIcon /> <span className="hide-phone">Se connecter</span>
+        </a>
+      </Button>
+    );
+  }
+  if (status !== 'connecte' || !account) return null;
+  return (
+    <a href="#compte" className="account-chip" aria-label={`Compte de ${account.name}`}>
+      <Avatar size="2" radius="full" color="grass" variant="solid" fallback={account.name.slice(0, 1).toUpperCase()} />
+      <span className="account-chip__name hide-phone">{account.name}</span>
+    </a>
   );
 }
 
@@ -176,6 +201,7 @@ export function App() {
               </Badge>
             </a>
           )}
+          <AccountButton />
           <ThemeToggle />
         </div>
       </header>

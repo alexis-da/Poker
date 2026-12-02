@@ -1,6 +1,7 @@
 import { Button, Card, Flex, Heading, Link, Table, Text } from '@radix-ui/themes';
 import { useState } from 'react';
 import Counter from '../components/reactbits/Counter';
+import { useAccount } from '../account/account';
 import { resetStats, useAppData } from '../store/store';
 import { QUIZZES } from './training/QuizShell';
 import { TrainingHistory } from './TrainingHistory';
@@ -54,6 +55,7 @@ function Curve({ points }: { points: number[] }) {
 
 export function Stats() {
   const { play, quizzes } = useAppData();
+  const { status, account } = useAccount();
   const [confirm, setConfirm] = useState<'play' | 'quizzes' | null>(null);
   const coachTotal = play.coach.bon + play.coach.discutable + play.coach.erreur;
   const bb100 = play.hands ? (play.netBB / play.hands) * 100 : null;
@@ -72,7 +74,15 @@ export function Stats() {
     <div className="page">
       <header className="page-head">
         <Text size="2" color="gray">
-          Enregistrées sur cet appareil
+          {account ? (
+            <>Compte de {account.name} · retrouvées sur tous vos appareils</>
+          ) : status === 'invite' ? (
+            <>
+              Enregistrées sur cet appareil · <Link href="#compte">connectez-vous</Link> pour les garder dans un compte personnel
+            </>
+          ) : (
+            'Enregistrées sur cet appareil'
+          )}
         </Text>
         <Heading size="8">Statistiques</Heading>
         <Text as="p" size="3" color="gray" className="lede">

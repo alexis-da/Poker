@@ -3,7 +3,11 @@ import { Badge, Button, Callout, Card, Flex, Heading, SegmentedControl, Spinner,
 import { useEffect, useMemo, useState } from 'react';
 import { PROFILE_BY_ID } from '../../engine/bot';
 import { formatBB, getLegalActions, type Action, type GameState } from '../../engine/game';
-import { callTable, onlineConfigured, OnlineError, savedPseudo, savePseudo, serverNow } from '../../online/client';
+import { getAccount } from '../../account/account';
+import { callTable, onlineConfigured, OnlineError, savedPseudo as savedLocalPseudo, savePseudo, serverNow } from '../../online/client';
+
+/** Pseudo du compte connecté, sinon le dernier pseudo utilisé sur l'appareil. */
+const savedPseudo = () => getAccount()?.name ?? savedLocalPseudo();
 import { blindLevel, HANDS_PER_LEVEL, type PublicTable } from '../../online/logic';
 import { CODE_LENGTH, normalizeCode } from '../../online/service';
 import { useOnlineRoom, type HandRow, type MemberRow, type RoomRow } from '../../online/useOnlineRoom';

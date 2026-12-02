@@ -12,6 +12,7 @@ import '@radix-ui/themes/components.css';
 import '@radix-ui/themes/utilities.css';
 import { App } from './App';
 import { useAppearance, useAppearanceEffects } from './appearance';
+import { initAccount } from './account/account';
 import { initTraining } from './training/db';
 import './styles.css';
 
@@ -26,6 +27,7 @@ function Root() {
 }
 
 void initTraining();
+void initAccount();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

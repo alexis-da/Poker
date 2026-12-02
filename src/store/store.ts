@@ -92,34 +92,116 @@ function fresh(): AppData {
   };
 }
 
-function load(): AppData {
+/** Complète une sauvegarde (locale ou du compte) avec les valeurs par défaut. */
+export function normalize(parsed: Partial<AppData> | null | undefined): AppData {
   const base = fresh();
+  if (!parsed || typeof parsed !== 'object') return base;
+  return {
+    version: 1,
+    play: { ...base.play, ...parsed.play, coach: { ...base.play.coach, ...parsed.play?.coach } },
+    quizzes: Object.fromEntries(
+      (Object.keys(base.quizzes) as QuizId[]).map((k) => [k, { ...base.quizzes[k], ...parsed.quizzes?.[k] }]),
+    ) as Record<QuizId, QuizStats>,
+    settings: { ...base.settings, ...parsed.settings },
+  };
+}
+
+function load(key: string): AppData {
   try {
-    const raw = localStorage.getItem(KEY);
-    if (!raw) return base;
-    const parsed = JSON.parse(raw) as Partial<AppData>;
-    return {
-      version: 1,
-      play: { ...base.play, ...parsed.play, coach: { ...base.play.coach, ...parsed.play?.coach } },
-      quizzes: Object.fromEntries(
-        (Object.keys(base.quizzes) as QuizId[]).map((k) => [k, { ...base.quizzes[k], ...parsed.quizzes?.[k] }]),
-      ) as Record<QuizId, QuizStats>,
-      settings: { ...base.settings, ...parsed.settings },
-    };
+    const raw = localStorage.getItem(key);
+    return normalize(raw ? (JSON.parse(raw) as Partial<AppData>) : null);
   } catch {
-    return base;
+    return fresh();
   }
 }
 
-let data: AppData = load();
+/**
+ * Profil en cours : l'invité (sauvegarde de l'appareil) ou un compte. Pour un compte, la sauvegarde
+ * locale n'est qu'un cache ; chaque modification est aussi transmise au compte par `remoteSync`.
+ */
+const LAST_ACCOUNT = `${KEY}:dernier-compte`;
+const accountKey = (uid: string) => `${KEY}:compte:${uid}`;
+
+function lastAccount(): string | null {
+  try {
+    return localStorage.getItem(LAST_ACCOUNT);
+  } catch {
+    return null;
+  }
+}
+
+// Au démarrage, le dernier compte connecté sur l'appareil s'affiche tout de suite (depuis son cache),
+// le temps que la session soit vérifiée.
+let profileUid: string | null = lastAccount();
+let storageKey = profileUid ? accountKey(profileUid) : KEY;
+let remoteSync: ((d: AppData) => void) | null = null;
+let data: AppData = load(storageKey);
 const listeners = new Set<() => void>();
 
 function save() {
   try {
-    localStorage.setItem(KEY, JSON.stringify(data));
+    localStorage.setItem(storageKey, JSON.stringify(data));
   } catch {
     // Stockage indisponible : on garde les données en mémoire.
   }
+  remoteSync?.(data);
+}
+
+/** A-t-on déjà joué ou fait des exercices ? */
+export function hasProgress(d: AppData): boolean {
+  return d.play.hands > 0 || Object.values(d.quizzes).some((q) => q.attempts > 0);
+}
+
+/** Progression enregistrée sur cet appareil sans compte. */
+export function guestData(): AppData {
+  return storageKey === KEY ? data : load(KEY);
+}
+
+/**
+ * Passe sur le profil d'un compte (données du compte, ou cache de l'appareil si le compte est vide)
+ * ou revient à l'invité (`uid` null). Un nouveau compte garde les réglages de l'appareil.
+ */
+export function switchProfile(uid: string | null, remote: Partial<AppData> | null, sync: ((d: AppData) => void) | null) {
+  profileUid = uid;
+  try {
+    if (uid) localStorage.setItem(LAST_ACCOUNT, uid);
+    else localStorage.removeItem(LAST_ACCOUNT);
+  } catch {
+    // stockage indisponible
+  }
+  if (uid === null) {
+    storageKey = KEY;
+    remoteSync = null;
+    data = load(KEY);
+  } else {
+    const fromAccount = remote && Object.keys(remote).length ? normalize(remote) : null;
+    storageKey = accountKey(uid);
+    remoteSync = null;
+    data = fromAccount ?? { ...fresh(), settings: load(KEY).settings };
+    save();
+    remoteSync = sync;
+  }
+  emit();
+}
+
+/** Compte dont la progression est affichée (null : invité). */
+export function currentProfile(): string | null {
+  return profileUid;
+}
+
+/** À la déconnexion : on ne laisse pas la progression du compte sur l'appareil. */
+export function forgetAccountCache(uid: string) {
+  try {
+    localStorage.removeItem(accountKey(uid));
+  } catch {
+    // rien à effacer
+  }
+}
+
+/** Reprend dans le compte les statistiques enregistrées sur l'appareil sans compte. */
+export function importGuestStats() {
+  const g = load(KEY);
+  update((d) => ({ ...d, play: g.play, quizzes: g.quizzes }));
 }
 
 function emit() {

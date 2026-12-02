@@ -90,10 +90,28 @@ Fonctionnement (Supabase) :
 - Un joueur qui quitte la table, ou laisse passer deux fois son temps, est joué automatiquement
   (check ou passe) jusqu’à son retour. Les tables inactives depuis 2 jours sont supprimées.
 
+## Comptes
+
+Chaque joueur peut créer un compte (pseudo, e-mail et mot de passe, bouton « Se connecter » en haut à
+droite). Le compte garde ses réponses aux exercices, ses statistiques, son historique d’entraînement
+(points faibles et recommandations) et ses réglages : il les retrouve sur tous ses appareils, séparés
+de ceux des autres joueurs. Le pseudo du compte est repris pour jouer en ligne.
+
+- Sans compte, tout reste enregistré sur l’appareil, comme avant. À la première connexion, l’application
+  propose de reprendre cette progression dans le compte (« Ne la reprenez que si c’est la vôtre »).
+- Les statistiques et réglages sont enregistrés dans `profiles.data` (un instant après chaque
+  modification, avec nouvel essai automatique hors ligne) ; l’historique d’entraînement dans
+  `training_events`. Chacun ne lit et n’écrit que ses propres lignes (règles d’accès par ligne) ; les
+  sessions anonymes du jeu en ligne n’y écrivent pas.
+- À la déconnexion, la progression du compte ne reste pas sur l’appareil.
+
 Mise en place d’un projet Supabase :
 
-1. Appliquer `supabase/migrations/20261123100000_jeu_en_ligne.sql` (éditeur SQL ou `supabase db push`).
-2. Activer les connexions anonymes (Authentication → Sign In / Providers → Anonymous).
+1. Appliquer les fichiers de `supabase/migrations/` dans l’ordre (éditeur SQL ou `supabase db push`).
+2. Activer les connexions anonymes (Authentication → Sign In / Providers → Anonymous), et désactiver
+   « Confirm email » dans le fournisseur Email (le service d’e-mails intégré de Supabase n’écrit qu’aux
+   membres de l’équipe du projet : sans serveur SMTP configuré, les autres joueurs ne recevraient
+   jamais le lien de confirmation).
 3. Déployer la fonction : `npm run build:server && npx supabase functions deploy table --project-ref <ref>`.
 4. Renseigner l’URL du projet et la clé publique `anon` dans `VITE_SUPABASE_URL` et
    `VITE_SUPABASE_ANON_KEY` (fichier `.env` ou variables du projet Vercel). Ces deux valeurs sont
@@ -158,6 +176,7 @@ src/trainers/    générateurs de questions des exercices
 src/views/       écrans (React)
 src/store/       statistiques et réglages (localStorage)
 src/training/    historique d’entraînement (Dexie ou base du compte) et recommandations
+src/account/     comptes (Supabase Auth) : connexion, profil, synchronisation de la progression
 src/online/      jeu en ligne : règles de table, service, client Supabase, suivi en temps réel
 supabase/        schéma de la base et fonction « table » (serveur de jeu)
 tests/           tests unitaires et simulations de milliers de mains

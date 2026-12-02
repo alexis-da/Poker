@@ -7,7 +7,8 @@ import { FOCUSABLE, SKILLS, TAG_LABELS, type SkillId } from '../training/model';
 import { recentMistakes, skillStats, WINDOW_DAYS } from '../training/recommend';
 
 const STORAGE: Record<BackendKind, string> = {
-  compte: 'Enregistré dans votre compte claude.ai, privé et synchronisé entre vos appareils.',
+  compte: 'Enregistré dans votre compte Coach Hold’em : personnel, et retrouvé sur tous vos appareils.',
+  claude: 'Enregistré dans votre compte claude.ai, privé et synchronisé entre vos appareils.',
   appareil: 'Enregistré sur cet appareil, dans la base IndexedDB du navigateur.',
   memoire: 'Non enregistré : ce navigateur refuse le stockage (navigation privée ?).',
 };

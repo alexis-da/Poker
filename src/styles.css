@@ -1948,6 +1948,18 @@ button.rg-cell {
     margin-left: auto;
   }
 
+  /* Bouton de compte à droite, à côté du thème. */
+  .account-button.rt-Button,
+  .account-chip {
+    order: 1;
+    margin-left: auto;
+  }
+
+  .account-button ~ .theme-toggle.rt-IconButton,
+  .account-chip ~ .theme-toggle.rt-IconButton {
+    margin-left: -6px;
+  }
+
   .content {
     padding-left: max(16px, env(safe-area-inset-left, 0px));
     padding-right: max(16px, env(safe-area-inset-right, 0px));
@@ -2310,4 +2322,77 @@ button.rg-cell {
   white-space: nowrap;
   pointer-events: none;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+/* ——— Compte ——— */
+
+.account-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 10px 2px 2px;
+  border-radius: 999px;
+  color: var(--gray-12);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.account-chip:hover {
+  background: var(--gray-a3);
+}
+
+.account-chip__name {
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.account-head {
+  flex-direction: row !important;
+  align-items: center;
+  gap: 18px;
+}
+
+.account-import.rt-Card {
+  margin-bottom: 20px;
+  border: 1px solid var(--grass-a6);
+}
+
+.account-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--gray-11);
+}
+
+.account-list li::marker {
+  color: var(--grass-9);
+}
+
+@media (max-width: 760px) {
+  .account-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .account-chip {
+    padding-right: 2px;
+  }
+
+  .account-button.rt-Button {
+    padding-inline: 8px;
+  }
 }
