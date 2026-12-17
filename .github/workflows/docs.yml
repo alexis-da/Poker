@@ -1,0 +1,57 @@
+# Documentation (ADR 0009) : vérifie docs/ à chaque pull request, et publie le site sur GitHub Pages.
+name: Documentation
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+  push:
+    branches: [ccr-e5da661a-8gv11q, docs/documentation]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: documentation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verifier:
+    name: Vérifier et construire
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+      - name: ADR et index
+        run: node scripts/check-docs.mjs
+      - name: Code modifié sans documentation
+        if: github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'sans-doc')
+        run: node scripts/check-docs.mjs --base origin/${{ github.base_ref }}
+      - name: Construire le site (échoue sur un lien cassé)
+        working-directory: website
+        run: npm ci && npm run build
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
+        with:
+          path: website/build
+
+  publier:
+    name: Publier sur GitHub Pages
+    if: github.event_name != 'pull_request'
+    needs: verifier
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

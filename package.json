@@ -13,7 +13,10 @@
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
     "gen:preflop": "vite-node scripts/gen-preflop.ts",
-    "build:server": "node scripts/build-server.mjs"
+    "build:server": "node scripts/build-server.mjs",
+    "docs:check": "node scripts/check-docs.mjs",
+    "docs:dev": "npm --prefix website start",
+    "docs:build": "npm --prefix website run build"
   },
   "dependencies": {
     "@radix-ui/react-icons": "^1.3.2",
