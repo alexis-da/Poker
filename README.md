@@ -147,6 +147,17 @@ Deux styles de cartes (réglage à la table) :
   `public/cards/` avec leur licence (`COPYING.LESSER.txt`, `COPYING.txt`, `README.txt`) ;
   seules les métadonnées Inkscape ont été retirées et un `viewBox` ajouté.
 
+## Documentation
+
+La documentation complète est dans [`docs/`](docs/index.md), et publiée sur https://alexis-da.github.io/Poker/ :
+
+- [spécification métier](docs/metier/index.md) : user stories, règles numérotées, scénarios ;
+- [documentation technique](docs/technique/architecture.md) et [décisions d'architecture (ADR)](docs/technique/adr/index.md) ;
+- [mode d'emploi](docs/utilisateur/demarrer.md) pour les joueurs.
+
+`npm run docs:dev` lance le site en local, `npm run docs:check` vérifie les ADR. Une modification qui change un
+comportement ou une décision met à jour `docs/` dans la même pull request (voir `CLAUDE.md`).
+
 ## Démarrer
 
 ```bash
