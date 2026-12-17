@@ -5,7 +5,7 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, labeled, unlabeled]
   push:
-    branches: [ccr-e5da661a-8gv11q, docs/documentation]
+    branches: [ccr-e5da661a-8gv11q]
   workflow_dispatch:
 
 permissions:
